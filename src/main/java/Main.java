@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class Main {
   static final Map<String, String> store = new ConcurrentHashMap<>();  
+  static final Map<String, Long> expiry = new ConcurrentHashMap<>();
   public static void main(String[] args) {
     // You can use print statements as follows for debugging, they'll be visible
     // when running tests.
@@ -79,18 +80,35 @@ while ((command = readCommand(in)) != null) {
         int len = arg.getBytes(StandardCharsets.UTF_8).length;
         yield "$" + len + "\r\n" + arg + "\r\n";
       }
-       case "SET" -> {
+            case "SET" -> {
         if (tokens.size() < 3) {
           yield "-ERR wrong number of arguments for 'set' command\r\n";
         }
-        store.put(tokens.get(1), tokens.get(2));
+        String key = tokens.get(1);
+        store.put(key, tokens.get(2));
+
+        if (tokens.size() >= 5 && tokens.get(3).equalsIgnoreCase("PX")) {
+          long ms = Long.parseLong(tokens.get(4));
+          expiry.put(key, System.currentTimeMillis() + ms);
+        } else {
+          expiry.remove(key);   // a plain SET clears any old expiry
+        }
         yield "+OK\r\n";
       }
-      case "GET" -> {
+           case "GET" -> {
         if (tokens.size() < 2) {
           yield "-ERR wrong number of arguments for 'get' command\r\n";
         }
-        String value = store.get(tokens.get(1));
+        String key = tokens.get(1);
+
+        Long expiresAt = expiry.get(key);
+        if (expiresAt != null && System.currentTimeMillis() > expiresAt) {
+          store.remove(key);
+          expiry.remove(key);
+          yield "$-1\r\n";
+        }
+
+        String value = store.get(key);
         if (value == null) {
           yield "$-1\r\n";
         }
