@@ -7,9 +7,11 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Main {
-
+  static final Map<String, String> store = new ConcurrentHashMap<>();  
   public static void main(String[] args) {
     // You can use print statements as follows for debugging, they'll be visible
     // when running tests.
@@ -76,6 +78,24 @@ while ((command = readCommand(in)) != null) {
         String arg = tokens.get(1);
         int len = arg.getBytes(StandardCharsets.UTF_8).length;
         yield "$" + len + "\r\n" + arg + "\r\n";
+      }
+       case "SET" -> {
+        if (tokens.size() < 3) {
+          yield "-ERR wrong number of arguments for 'set' command\r\n";
+        }
+        store.put(tokens.get(1), tokens.get(2));
+        yield "+OK\r\n";
+      }
+      case "GET" -> {
+        if (tokens.size() < 2) {
+          yield "-ERR wrong number of arguments for 'get' command\r\n";
+        }
+        String value = store.get(tokens.get(1));
+        if (value == null) {
+          yield "$-1\r\n";
+        }
+        int len = value.getBytes(StandardCharsets.UTF_8).length;
+        yield "$" + len + "\r\n" + value + "\r\n";
       }
       default -> "-ERR unknown command\r\n";
     };
