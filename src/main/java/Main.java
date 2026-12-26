@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Main {
   static final Map<String, String> store = new ConcurrentHashMap<>();  
   static final Map<String, Long> expiry = new ConcurrentHashMap<>();
+  static final Map<String, List<String>> lists = new ConcurrentHashMap<>();
   public static void main(String[] args) {
     // You can use print statements as follows for debugging, they'll be visible
     // when running tests.
@@ -114,6 +115,22 @@ while ((command = readCommand(in)) != null) {
         }
         int len = value.getBytes(StandardCharsets.UTF_8).length;
         yield "$" + len + "\r\n" + value + "\r\n";
+      }
+            case "RPUSH" -> {
+        if (tokens.size() < 3) {
+          yield "-ERR wrong number of arguments for 'rpush' command\r\n";
+        }
+        String key = tokens.get(1);
+        int[] length = new int[1];
+
+        lists.compute(key, (k, list) -> {
+          if (list == null) list = new ArrayList<>();
+          list.addAll(tokens.subList(2, tokens.size()));
+          length[0] = list.size();
+          return list;
+        });
+
+        yield ":" + length[0] + "\r\n";
       }
       default -> "-ERR unknown command\r\n";
     };
