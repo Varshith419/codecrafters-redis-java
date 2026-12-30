@@ -10,6 +10,7 @@ CodeCrafters' "Build Your Own Redis" challenge.
 - `SET` (with `PX` expiry) and `GET`
 - `RPUSH` to create lists and append elements
 - `LRANGE` to read list elements (positive indexes)
+- LRANGE to read list elements (negative indexes)
 
 ## What I learned
 - Communication over TCP sockets in Java
