@@ -1,33 +1,21 @@
-[![progress-banner](https://backend.codecrafters.io/progress/redis/641930a2-d6f9-4657-bb49-4e868a4f64dd)](https://app.codecrafters.io/users/Varshith419?r=2qF)
+# Redis Server in Java
 
-This is a starting point for Java solutions to the
-["Build Your Own Redis" Challenge](https://codecrafters.io/challenges/redis).
+A simplified Redis server, built while following
+CodeCrafters' "Build Your Own Redis" challenge.
 
-In this challenge, you'll build a toy Redis clone that's capable of handling
-basic commands like `PING`, `SET` and `GET`. Along the way we'll learn about
-event loops, the Redis protocol and more.
+## Features
+- Parses commands sent using the Redis protocol (RESP)
+- Handles multiple clients (one thread per connection)
+- `PING` and `ECHO`
+- `SET` (with `PX` expiry) and `GET`
+- `RPUSH` to create lists and append elements
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## What I learned
+- Communication over TCP sockets in Java
+- How requests and replies are encoded in RESP
+- Sharing data safely between threads with `ConcurrentHashMap`
 
-# Passing the first stage
-
-The entry point for your Redis implementation is in `src/main/java/Main.java`.
-Study and uncomment the relevant code, then run the command below to execute the
-tests on our servers:
-
+## Run
 ```sh
-codecrafters submit
+./your_program.sh
 ```
-
-That's all!
-
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `mvn` installed locally
-1. Run `./your_program.sh` to run your Redis server, which is implemented in
-   `src/main/java/Main.java`.
-1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
