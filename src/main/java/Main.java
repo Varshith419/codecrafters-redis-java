@@ -122,7 +122,6 @@ while ((command = readCommand(in)) != null) {
         }
         String key = tokens.get(1);
         int[] length = new int[1];
-
         lists.compute(key, (k, list) -> {
           if (list == null) list = new ArrayList<>();
           list.addAll(tokens.subList(2, tokens.size()));
@@ -132,6 +131,31 @@ while ((command = readCommand(in)) != null) {
 
         yield ":" + length[0] + "\r\n";
       }
+      case "LRANGE" -> {
+  if (tokens.size() < 4) {
+    yield "-ERR wrong number of arguments for 'lrange' command\r\n";
+  }
+  String key = tokens.get(1);
+  int start = Integer.parseInt(tokens.get(2));
+  int stop = Integer.parseInt(tokens.get(3));
+
+  // Copy the wanted range while holding the same per-key lock RPUSH uses
+  List<String> result = new ArrayList<>();
+  lists.computeIfPresent(key, (k, list) -> {
+    int end = Math.min(stop, list.size() - 1);
+    if (start <= end) {
+      result.addAll(list.subList(start, end + 1));  // end + 1: subList excludes it
+    }
+    return list;
+  });
+
+  StringBuilder reply = new StringBuilder("*" + result.size() + "\r\n");
+  for (String item : result) {
+    int len = item.getBytes(StandardCharsets.UTF_8).length;
+    reply.append("$" + len + "\r\n" + item + "\r\n");
+  }
+  yield reply.toString();
+}
       default -> "-ERR unknown command\r\n";
     };
   }
